@@ -2,121 +2,548 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alien Shooter</title>
-    <!-- Using a retro, pixelated font -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alien Invaders - SteamTube</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-deep: #040712;
+            --bg-panel: #0a1024;
+            --neon-green: #3dff7a;
+            --neon-cyan: #38f9ff;
+            --neon-pink: #ff4fd8;
+            --neon-gold: #ffd84d;
+            --neon-red: #ff4d5a;
+            --ink: #eef6ff;
+            --ink-dim: #8aa0c4;
+            --border-glow: rgba(61, 255, 122, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(56, 249, 255, 0.12), transparent 45%),
+                radial-gradient(circle at 80% 90%, rgba(255, 79, 216, 0.1), transparent 40%),
+                var(--bg-deep);
+            color: var(--ink);
+            font-family: 'Press Start 2P', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
         body {
-            font-family: 'Press Start 2P', cursive;
-            background-color: #000;
-            color: #fff;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh;
+            padding: 12px 14px 16px;
+            gap: 10px;
+        }
+
+        .arcade-shell {
+            width: min(660px, 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .back-link {
+            color: var(--ink-dim);
+            text-decoration: none;
+            font-size: 10px;
+            padding: 7px 10px;
+            border: 1px solid rgba(138, 160, 196, 0.3);
+            border-radius: 6px;
+            background: rgba(10, 16, 36, 0.7);
+            transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            transform: translateY(-1px);
+        }
+
+        .title {
             margin: 0;
+            font-size: clamp(14px, 2.8vw, 22px);
+            letter-spacing: 0.06em;
+            color: var(--neon-green);
+            text-shadow: 0 0 8px rgba(61, 255, 122, 0.65), 0 0 20px rgba(61, 255, 122, 0.25);
+            text-align: center;
+        }
+
+        .top-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            font-family: inherit;
+            font-size: 11px;
+            color: var(--ink);
+            background: rgba(10, 16, 36, 0.85);
+            border: 1px solid rgba(61, 255, 122, 0.4);
+            border-radius: 6px;
+            padding: 7px 9px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(61, 255, 122, 0.16);
+            color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(61, 255, 122, 0.35);
+        }
+
+        .icon-btn[aria-pressed="true"] {
+            border-color: var(--neon-gold);
+            color: var(--neon-gold);
+        }
+
+        .hud-bar {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--bg-panel);
+            border: 2px solid var(--border-glow);
+            border-radius: 10px;
+            box-shadow: 0 0 18px rgba(61, 255, 122, 0.12), inset 0 0 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .hud-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hud-group.right {
+            align-items: flex-end;
+        }
+
+        .hud-group.center {
+            align-items: center;
+        }
+
+        .hud-label {
+            font-size: 8px;
+            color: var(--ink-dim);
+            letter-spacing: 0.08em;
+        }
+
+        .hud-value {
+            font-size: clamp(11px, 2.2vw, 14px);
+            color: var(--ink);
+        }
+
+        #score-display {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px rgba(56, 249, 255, 0.45);
+        }
+
+        #high-score-display {
+            font-size: 9px;
+            color: var(--neon-gold);
+        }
+
+        #wave-display {
+            color: var(--neon-green);
+            font-size: clamp(11px, 2vw, 13px);
+            text-shadow: 0 0 8px rgba(61, 255, 122, 0.5);
+        }
+
+        #lives-display {
+            font-size: clamp(12px, 2.2vw, 15px);
+            letter-spacing: 2px;
+            min-height: 18px;
+        }
+
+        .stage-frame {
+            position: relative;
+            width: min(640px, 100%, calc(100vh - 185px));
+            aspect-ratio: 1 / 1;
+            border: 2px solid var(--neon-green);
+            border-radius: 10px;
+            background: #02040b;
+            box-shadow:
+                0 0 24px rgba(61, 255, 122, 0.3),
+                0 12px 35px rgba(0, 0, 0, 0.65);
             overflow: hidden;
         }
 
-        h1 {
-            font-size: 24px;
-            text-shadow: 0 0 5px #0f0, 0 0 10px #0f0;
-            margin-bottom: 10px;
-        }
-
-        #game-container {
-            border: 2px solid #0f0;
-            border-radius: 8px;
-            box-shadow: 0 0 15px #0f0;
-            background-color: #050505;
-            position: relative;
+        /* Subtle CRT scanline sheen */
+        .stage-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.025) 0px,
+                rgba(255, 255, 255, 0.025) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            z-index: 2;
         }
 
         canvas {
             display: block;
-            background-color: #000;
-            border-radius: 6px;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            background: #02040b;
         }
 
-        #score-display {
+        .overlay {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            font-size: 16px;
-            color: #fff;
-            text-shadow: 0 0 5px #fff;
-        }
-        
-        #lives-display {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 16px;
-            color: #0f0;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(3, 6, 18, 0.82);
+            backdrop-filter: blur(3px);
+            z-index: 5;
         }
 
-        #message-box {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: rgba(0, 0, 0, 0.85);
-            border: 2px solid #0f0;
-            border-radius: 8px;
-            padding: 30px;
+        .overlay.hidden,
+        .hidden {
+            display: none !important;
+        }
+
+        .overlay-card {
+            width: min(460px, 94%);
+            background: rgba(10, 16, 36, 0.96);
+            border: 2px solid var(--neon-green);
+            border-radius: 12px;
+            padding: 24px 20px;
             text-align: center;
-            box-shadow: 0 0 20px #0f0;
-            display: none; /* Hidden by default */
-            z-index: 10;
+            box-shadow: 0 0 28px rgba(61, 255, 122, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
         }
 
-        #message-box h2 {
-            font-size: 22px;
-            margin-top: 0;
-            color: #f00; /* Game Over text in red */
-        }
-        
-        #message-box p {
-            font-size: 16px;
-            margin-bottom: 20px;
+        .overlay-card h2 {
+            margin: 0;
+            font-size: clamp(16px, 3vw, 22px);
+            line-height: 1.4;
+            color: var(--neon-green);
+            text-shadow: 0 0 12px rgba(61, 255, 122, 0.55);
         }
 
-        button {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 16px;
-            background-color: #0f0;
-            color: #000;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
+        .overlay-card h2.danger {
+            color: var(--neon-red);
+            text-shadow: 0 0 12px rgba(255, 77, 90, 0.6);
+        }
+
+        .overlay-subtitle {
+            margin: 0;
+            font-size: 10px;
+            line-height: 1.8;
+            color: var(--ink-dim);
+        }
+
+        .score-summary {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 10px;
+            background: rgba(4, 7, 18, 0.85);
+            border: 1px solid rgba(56, 249, 255, 0.25);
+            border-radius: 8px;
+        }
+
+        .score-summary.hidden {
+            display: none;
+        }
+
+        .stat-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-cell span:first-child {
+            font-size: 8px;
+            color: var(--ink-dim);
+        }
+
+        .stat-cell span:last-child {
+            font-size: 12px;
+            color: var(--neon-cyan);
+        }
+
+        .legend {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 12px;
+            padding: 10px 12px;
+            background: rgba(4, 7, 18, 0.72);
+            border: 1px solid rgba(138, 160, 196, 0.2);
+            border-radius: 8px;
+            font-size: 9px;
+            color: var(--ink);
+            text-align: left;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .difficulty-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .difficulty-label {
+            font-size: 9px;
+            color: var(--ink-dim);
+        }
+
+        .difficulty-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .diff-btn {
+            font-family: inherit;
+            font-size: 10px;
+            padding: 9px 6px;
+            border-radius: 6px;
+            border: 2px solid rgba(138, 160, 196, 0.35);
+            background: rgba(4, 7, 18, 0.9);
+            color: var(--ink-dim);
             cursor: pointer;
-            box-shadow: 0 0 10px #0f0;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
         }
 
-        button:hover {
-            background-color: #fff;
-            color: #000;
-            box-shadow: 0 0 15px #fff;
+        .diff-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--ink);
+        }
+
+        .diff-btn.active {
+            border-color: var(--neon-gold);
+            background: rgba(255, 216, 77, 0.16);
+            color: var(--neon-gold);
+            box-shadow: 0 0 12px rgba(255, 216, 77, 0.25);
+        }
+
+        .primary-btn {
+            font-family: inherit;
+            font-size: 13px;
+            background: var(--neon-green);
+            color: #031109;
+            border: none;
+            padding: 13px 26px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(61, 255, 122, 0.55);
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .primary-btn:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.7);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .controls-hint {
+            font-size: 9px;
+            color: var(--ink-dim);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 2px 5px;
+            border: 1px solid rgba(138, 160, 196, 0.45);
+            border-radius: 4px;
+            color: var(--ink);
+            background: rgba(10, 16, 36, 0.9);
+            font-size: 8px;
+        }
+
+        .touch-controls {
+            display: none;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 2px;
+        }
+
+        .touch-move {
+            display: flex;
+            gap: 10px;
+        }
+
+        .touch-btn {
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--ink);
+            background: rgba(10, 16, 36, 0.9);
+            border: 2px solid rgba(61, 255, 122, 0.45);
+            border-radius: 10px;
+            min-width: 64px;
+            height: 52px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .touch-btn.fire {
+            min-width: 112px;
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .touch-btn:active {
+            background: rgba(61, 255, 122, 0.25);
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .touch-controls {
+                display: flex;
+            }
+            .stage-frame {
+                width: min(640px, 100%, calc(100vh - 245px));
+            }
         }
     </style>
 </head>
 <body>
+    <div class="arcade-shell">
+        <div class="top-bar">
+            <a class="back-link" href="index.html">&lt; STEAMTUBE</a>
+            <h1 class="title">ALIEN INVADERS</h1>
+            <div class="top-controls">
+                <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)">PAUSE</button>
+                <button id="sound-btn" class="icon-btn" type="button" aria-pressed="false" title="Toggle Sound (M)">SFX ON</button>
+            </div>
+        </div>
 
-    <h1>Alien Shooter</h1>
+        <div class="hud-bar">
+            <div class="hud-group">
+                <span class="hud-label">SCORE</span>
+                <span id="score-display" class="hud-value">0</span>
+                <span id="high-score-display">HI 0</span>
+            </div>
+            <div class="hud-group center">
+                <span class="hud-label">WAVE</span>
+                <span id="wave-display" class="hud-value">1</span>
+            </div>
+            <div class="hud-group right">
+                <span class="hud-label">LIVES</span>
+                <span id="lives-display" class="hud-value">❤️❤️❤️</span>
+            </div>
+        </div>
 
-    <div id="game-container">
-        <canvas id="game-canvas" width="600" height="600"></canvas>
-        <div id="score-display">Score: 0</div>
-        <div id="lives-display">Lives: 3</div>
-        
-        <!-- Message box for Game Over / Start -->
-        <div id="message-box">
-            <h2 id="message-title">Game Over</h2>
-            <p id="message-score">Your Score: 0</p>
-            <button id="restart-button">Restart Game</button>
+        <div class="stage-frame">
+            <canvas id="game-canvas" width="640" height="640" aria-label="Alien Invaders game canvas"></canvas>
+
+            <div id="overlay" class="overlay">
+                <div class="overlay-card">
+                    <h2 id="overlay-title">ALIEN INVADERS</h2>
+                    <p id="overlay-subtitle" class="overlay-subtitle">
+                        Defend the galaxy! Dodge alien plasma, use your bunkers, and catch falling power-ups.
+                    </p>
+
+                    <div id="score-summary" class="score-summary hidden">
+                        <div class="stat-cell">
+                            <span>SCORE</span>
+                            <span id="final-score">0</span>
+                        </div>
+                        <div class="stat-cell">
+                            <span>BEST</span>
+                            <span id="final-best">0</span>
+                        </div>
+                        <div class="stat-cell">
+                            <span>WAVE</span>
+                            <span id="final-wave">1</span>
+                        </div>
+                    </div>
+
+                    <div id="intro-legend" class="legend">
+                        <div class="legend-row"><span class="dot" style="background:#38f9ff"></span>Squid: 30 pts</div>
+                        <div class="legend-row"><span class="dot" style="background:#ff4fd8"></span>Crab: 20 pts</div>
+                        <div class="legend-row"><span class="dot" style="background:#a6ff3d"></span>Octopus: 10 pts</div>
+                        <div class="legend-row"><span class="dot" style="background:#ff5c6c"></span>UFO: 100+ &amp; Drop</div>
+                    </div>
+
+                    <div id="difficulty-row" class="difficulty-row">
+                        <span class="difficulty-label">DIFFICULTY</span>
+                        <div class="difficulty-buttons">
+                            <button class="diff-btn" type="button" data-difficulty="easy">EASY</button>
+                            <button class="diff-btn active" type="button" data-difficulty="normal">NORMAL</button>
+                            <button class="diff-btn" type="button" data-difficulty="hard">HARD</button>
+                        </div>
+                    </div>
+
+                    <div class="overlay-actions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                        <button id="start-btn" class="primary-btn" type="button">START GAME</button>
+                        <button id="restart-overlay-btn" class="icon-btn hidden" type="button" style="padding:13px 16px; font-size:12px;">RESTART</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-hint">
+            <span class="kbd">LEFT</span> <span class="kbd">RIGHT</span> or <span class="kbd">A</span> <span class="kbd">D</span> Move &nbsp;|&nbsp;
+            <span class="kbd">SPACE</span> Fire &nbsp;|&nbsp;
+            <span class="kbd">P</span> Pause &nbsp;|&nbsp;
+            <span class="kbd">M</span> Mute
+        </div>
+
+        <div class="touch-controls" aria-label="Touch controls">
+            <div class="touch-move">
+                <button id="touch-left" class="touch-btn" type="button" aria-label="Move Left">◀</button>
+                <button id="touch-right" class="touch-btn" type="button" aria-label="Move Right">▶</button>
+            </div>
+            <button id="touch-fire" class="touch-btn fire" type="button" aria-label="Fire">FIRE</button>
         </div>
     </div>
 
@@ -124,500 +551,1322 @@
         document.addEventListener('DOMContentLoaded', () => {
             const canvas = document.getElementById('game-canvas');
             const ctx = canvas.getContext('2d');
-            
+
             const scoreDisplay = document.getElementById('score-display');
+            const highScoreDisplay = document.getElementById('high-score-display');
+            const waveDisplay = document.getElementById('wave-display');
             const livesDisplay = document.getElementById('lives-display');
-            const messageBox = document.getElementById('message-box');
-            const messageTitle = document.getElementById('message-title');
-            const messageScore = document.getElementById('message-score');
-            const restartButton = document.getElementById('restart-button');
 
-            // Set canvas size
-            canvas.width = 600;
-            canvas.height = 600;
+            const overlay = document.getElementById('overlay');
+            const overlayTitle = document.getElementById('overlay-title');
+            const overlaySubtitle = document.getElementById('overlay-subtitle');
+            const scoreSummary = document.getElementById('score-summary');
+            const finalScoreEl = document.getElementById('final-score');
+            const finalBestEl = document.getElementById('final-best');
+            const finalWaveEl = document.getElementById('final-wave');
+            const introLegend = document.getElementById('intro-legend');
+            const difficultyRow = document.getElementById('difficulty-row');
+            const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
+            const startBtn = document.getElementById('start-btn');
+            const restartOverlayBtn = document.getElementById('restart-overlay-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const soundBtn = document.getElementById('sound-btn');
 
-            let score;
-            let lives;
-            let gameRunning;
-            let animationFrameId;
-            let levelMessage = { text: "", timeout: 0 }; // For "Level Up" message
+            const W = 640;
+            const H = 640;
+            canvas.width = W;
+            canvas.height = H;
 
-            // --- Game Objects ---
-
-            // Player
-            const player = {
-                width: 40,
-                height: 20,
-                x: canvas.width / 2 - 20,
-                y: canvas.height - 40,
-                speed: 5,
-                color: '#0f0', // Green
-                dx: 0 // Change in x
-            };
-
-            // Player's laser
-            const laser = {
-                width: 4,
-                height: 15,
-                x: 0,
-                y: 0,
-                speed: 10,
-                color: '#fff', // White
-                active: false
-            };
-
-            // Aliens
-            const alienInfo = {
-                width: 35,
-                height: 25,
-                padding: 15,
-                rows: 5, // Increased from 4
-                cols: 10,
-                speed: 2,
-                color: '#f0f', // Magenta
-                downSpeed: 10
-            };
-            let aliens = [];
-            let alienDirection = 1; // 1 for right, -1 for left
-            
-            // Alien lasers
-            let alienLasers = [];
-            const alienLaserInfo = {
-                width: 4,
-                height: 10,
-                speed: 6,
-                color: '#f00', // Red
-                fireRate: 0.001 // Chance per alien per frame (decreased from 0.01)
-            };
-
-            // --- Input Handling ---
-            const keys = {
-                right: false,
-                left: false
-            };
-
-            function keyDown(e) {
-                if (e.key === 'ArrowRight' || e.key === 'Right') {
-                    keys.right = true;
-                } else if (e.key === 'ArrowLeft' || e.key === 'Left') {
-                    keys.left = true;
-                } else if (e.key === ' ' || e.key === 'Spacebar') {
-                    fireLaser();
+            // --- Difficulty presets (calm, readable alien shooting!) ---
+            const DIFFICULTIES = {
+                easy: {
+                    label: 'EASY',
+                    lives: 4,
+                    alienBaseSpeed: 34,
+                    alienSpeedPerWave: 7,
+                    alienFireMin: 1.7,
+                    alienFireMax: 2.5,
+                    alienMaxBoltsBase: 2,
+                    alienBoltSpeed: 165,
+                    alienBoltSpeedPerWave: 12,
+                    descentStep: 8
+                },
+                normal: {
+                    label: 'NORMAL',
+                    lives: 3,
+                    alienBaseSpeed: 44,
+                    alienSpeedPerWave: 9,
+                    alienFireMin: 1.15,
+                    alienFireMax: 1.85,
+                    alienMaxBoltsBase: 2,
+                    alienBoltSpeed: 205,
+                    alienBoltSpeedPerWave: 14,
+                    descentStep: 11
+                },
+                hard: {
+                    label: 'HARD',
+                    lives: 3,
+                    alienBaseSpeed: 58,
+                    alienSpeedPerWave: 11,
+                    alienFireMin: 0.72,
+                    alienFireMax: 1.25,
+                    alienMaxBoltsBase: 3,
+                    alienBoltSpeed: 255,
+                    alienBoltSpeedPerWave: 16,
+                    descentStep: 14
                 }
-            }
-            
-            function keyUp(e) {
-                if (e.key === 'ArrowRight' || e.key === 'Right') {
-                    keys.right = false;
-                } else if (e.key === 'ArrowLeft' || e.key === 'Left') {
-                    keys.left = false;
-                }
-            }
+            };
 
-            document.addEventListener('keydown', keyDown);
-            document.addEventListener('keyup', keyUp);
+            let difficultyKey = 'normal';
 
+            // --- Retro Web Audio Synthesizer (zero external assets) ---
+            const AudioFX = (() => {
+                let audioCtx = null;
+                let muted = false;
 
-            // --- Drawing Functions ---
-
-            function drawPlayer() {
-                const s = 5; // Scale of our "pixels"
-                const x = player.x + 2; // Center the ship (40 - 7*s)/2 = 2.5
-                const y = player.y;
-
-                ctx.fillStyle = player.color; // Green
-
-                // Draw a simple arrow-like ship
-                // Row 0:    █
-                ctx.fillRect(x + s*3, y + s*0, s, s);
-                // Row 1:   ███
-                ctx.fillRect(x + s*2, y + s*1, s*3, s);
-                // Row 2:  █████
-                ctx.fillRect(x + s*1, y + s*2, s*5, s);
-                // Row 3: ███████
-                ctx.fillRect(x + s*0, y + s*3, s*7, s);
-            }
-
-            function drawLaser() {
-                if (laser.active) {
-                    ctx.fillStyle = laser.color;
-                    ctx.fillRect(laser.x, laser.y, laser.width, laser.height);
-                }
-            }
-            
-            // *** FIX: Added the missing drawAlienLasers function ***
-            function drawAlienLasers() {
-                ctx.fillStyle = alienLaserInfo.color;
-                alienLasers.forEach(al => {
-                    ctx.fillRect(al.x, al.y, alienLaserInfo.width, alienLaserInfo.height);
-                });
-            }
-            
-            // *** UPDATED drawAliens function ***
-            function drawAliens() {
-                const s = 4; // Scale of our "pixels"
-                const offsetX = 2; // Center horizontally (35 - 8*s) / 2 = 1.5
-                const offsetY = 1; // Center vertically (25 - 6*s) / 2 = 0.5
-
-                aliens.forEach(alien => {
-                    if (alien.alive) {
-                        ctx.fillStyle = alienInfo.color; // Magenta
-                        const x = alien.x + offsetX;
-                        const y = alien.y + offsetY;
-
-                        // Draw a classic pixel-art invader
-                        // Row 0:   ██  ██
-                        ctx.fillRect(x + s*1, y + s*0, s, s);
-                        ctx.fillRect(x + s*2, y + s*0, s, s);
-                        ctx.fillRect(x + s*5, y + s*0, s, s);
-                        ctx.fillRect(x + s*6, y + s*0, s, s);
-
-                        // Row 1:  ████████
-                        ctx.fillRect(x + s*0, y + s*1, s*8, s);
-
-                        // Row 2: ██ ██ ██
-                        ctx.fillRect(x + s*0, y + s*2, s, s);
-                        ctx.fillRect(x + s*1, y + s*2, s, s);
-                        ctx.fillRect(x + s*3, y + s*2, s, s);
-                        ctx.fillRect(x + s*4, y + s*2, s, s);
-                        ctx.fillRect(x + s*6, y + s*2, s, s);
-                        ctx.fillRect(x + s*7, y + s*2, s, s);
-
-                        // Row 3: ████████
-                        ctx.fillRect(x + s*0, y + s*3, s*8, s);
-                        
-                        // Row 4:   ████
-                        ctx.fillRect(x + s*2, y + s*4, s*4, s);
-
-                        // Row 5:  ██  ██
-                        ctx.fillRect(x + s*1, y + s*5, s, s);
-                        ctx.fillRect(x + s*2, y + s*5, s, s);
-                        ctx.fillRect(x + s*5, y + s*5, s, s);
-                        ctx.fillRect(x + s*6, y + s*5, s, s);
+                function ensureContext() {
+                    if (muted) return null;
+                    if (!audioCtx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx) audioCtx = new Ctx();
                     }
-                });
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    return audioCtx;
+                }
+
+                function tone(freqStart, freqEnd, duration, type = 'square', gainVal = 0.09, delay = 0) {
+                    const ctxA = ensureContext();
+                    if (!ctxA) return;
+                    const now = ctxA.currentTime + delay;
+                    const osc = ctxA.createOscillator();
+                    const gain = ctxA.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freqStart, now);
+                    if (freqEnd !== freqStart) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+                    }
+                    gain.gain.setValueAtTime(gainVal, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ctxA.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.01);
+                }
+
+                return {
+                    get muted() { return muted; },
+                    toggle() {
+                        muted = !muted;
+                        soundBtn.textContent = muted ? 'SFX OFF' : 'SFX ON';
+                        soundBtn.setAttribute('aria-pressed', String(muted));
+                    },
+                    laser() {
+                        tone(760, 240, 0.09, 'square', 0.07);
+                    },
+                    alienShot() {
+                        tone(320, 140, 0.11, 'sawtooth', 0.04);
+                    },
+                    alienPop() {
+                        tone(440, 120, 0.12, 'triangle', 0.09);
+                        tone(260, 80, 0.1, 'square', 0.05, 0.02);
+                    },
+                    ufoHit() {
+                        tone(620, 980, 0.12, 'square', 0.09);
+                        tone(980, 420, 0.2, 'sawtooth', 0.08, 0.1);
+                    },
+                    ufoHum() {
+                        tone(390, 520, 0.14, 'sine', 0.04);
+                    },
+                    playerHit() {
+                        tone(210, 55, 0.28, 'sawtooth', 0.12);
+                        tone(140, 45, 0.25, 'square', 0.08, 0.04);
+                    },
+                    shieldBlock() {
+                        tone(520, 880, 0.12, 'triangle', 0.09);
+                        tone(880, 340, 0.14, 'sine', 0.07, 0.08);
+                    },
+                    powerUp() {
+                        tone(440, 554, 0.08, 'square', 0.07, 0);
+                        tone(554, 659, 0.08, 'square', 0.07, 0.07);
+                        tone(659, 880, 0.13, 'square', 0.08, 0.14);
+                    },
+                    waveClear() {
+                        const notes = [392, 523, 659, 784];
+                        notes.forEach((n, i) => tone(n, n, 0.12, 'square', 0.08, i * 0.09));
+                    },
+                    gameOver() {
+                        const notes = [330, 294, 262, 196];
+                        notes.forEach((n, i) => tone(n, n * 0.92, 0.18, 'sawtooth', 0.08, i * 0.14));
+                    }
+                };
+            })();
+
+            // --- Pixel Art Sprite Maps (2 animation frames per alien type) ---
+            const SPRITES = {
+                squid: [
+                    [
+                        '...11...',
+                        '..1111..',
+                        '.111111.',
+                        '11.11.11',
+                        '11111111',
+                        '..1..1..',
+                        '.1.11.1.',
+                        '1.1..1.1'
+                    ],
+                    [
+                        '...11...',
+                        '..1111..',
+                        '.111111.',
+                        '11.11.11',
+                        '11111111',
+                        '.1.11.1.',
+                        '1......1',
+                        '.1....1.'
+                    ]
+                ],
+                crab: [
+                    [
+                        '..1.....1..',
+                        '...1...1...',
+                        '..1111111..',
+                        '.11.111.11.',
+                        '11111111111',
+                        '1.1111111.1',
+                        '1.1.....1.1',
+                        '...11.11...'
+                    ],
+                    [
+                        '..1.....1..',
+                        '1..1...1..1',
+                        '1.1111111.1',
+                        '111.111.111',
+                        '11111111111',
+                        '.111111111.',
+                        '..1.....1..',
+                        '.1.......1.'
+                    ]
+                ],
+                octopus: [
+                    [
+                        '....1111....',
+                        '.1111111111.',
+                        '111111111111',
+                        '111..11..111',
+                        '111111111111',
+                        '...11..11...',
+                        '..11.11.11..',
+                        '11........11'
+                    ],
+                    [
+                        '....1111....',
+                        '.1111111111.',
+                        '111111111111',
+                        '111..11..111',
+                        '111111111111',
+                        '..111..111..',
+                        '.11..11..11.',
+                        '..11....11..'
+                    ]
+                ],
+                ufo: [
+                    '....111111....',
+                    '..1111111111..',
+                    '.111111111111.',
+                    '11.11.11.11.11',
+                    '11111111111111',
+                    '..111....111..',
+                    '...1......1...'
+                ],
+                player: [
+                    '.....1.....',
+                    '....111....',
+                    '....111....',
+                    '.111111111.',
+                    '11111111111',
+                    '11111111111',
+                    '11111111111'
+                ]
+            };
+
+            const BUNKER_TEMPLATE = [
+                '...11111111...',
+                '..1111111111..',
+                '.111111111111.',
+                '11111111111111',
+                '11111111111111',
+                '11111111111111',
+                '11111....11111',
+                '1111......1111',
+                '111........111'
+            ];
+
+            // --- Starfield ---
+            const stars = Array.from({ length: 75 }, () => ({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                size: Math.random() < 0.72 ? 1.5 : 2.4,
+                speed: 8 + Math.random() * 22,
+                twinkle: Math.random() * Math.PI * 2,
+                alpha: 0.35 + Math.random() * 0.55
+            }));
+
+            // --- Persistent High Score ---
+            const STORAGE_KEY = 'steamtube_alien_invaders_hi_v1';
+            let highScore = 0;
+            try {
+                highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+            } catch (_) {
+                highScore = 0;
+            }
+            highScoreDisplay.textContent = `HI ${highScore}`;
+
+            function saveHighScore(val) {
+                if (val > highScore) {
+                    highScore = val;
+                    highScoreDisplay.textContent = `HI ${highScore}`;
+                    try {
+                        localStorage.setItem(STORAGE_KEY, String(highScore));
+                    } catch (_) {}
+                }
             }
 
-            function createAliens() {
+            // --- Game State ---
+            let state = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+            let score = 0;
+            let lives = 3;
+            let wave = 1;
+            let animFrameId = null;
+            let lastTimestamp = 0;
+            let elapsed = 0;
+
+            let shakeTime = 0;
+            let shakeIntensity = 0;
+            let banner = { text: '', subtext: '', timer: 0, color: '#3dff7a' };
+
+            const player = {
+                width: 44,
+                height: 28,
+                x: W / 2 - 22,
+                y: H - 56,
+                speed: 330,
+                fireCooldown: 0,
+                invulnTimer: 0,
+                hasShield: false,
+                rapidTimer: 0,
+                twinTimer: 0
+            };
+
+            let playerLasers = [];
+            let aliens = [];
+            let alienDirection = 1;
+            let alienAnimFrame = 0;
+            let alienAnimTimer = 0;
+            let alienFireTimer = 1.4;
+            let waveGraceTimer = 0;
+            let alienBolts = [];
+
+            let bunkers = [];
+            let particles = [];
+            let floatingTexts = [];
+            let powerUps = [];
+
+            let ufo = {
+                active: false,
+                x: 0,
+                y: 28,
+                width: 48,
+                height: 22,
+                dir: 1,
+                speed: 130,
+                spawnTimer: 16,
+                humTimer: 0
+            };
+
+            const keys = {
+                left: false,
+                right: false,
+                fire: false
+            };
+
+            // --- Helper Builders ---
+            function randRange(min, max) {
+                return min + Math.random() * (max - min);
+            }
+
+            function drawSprite(grid, x, y, pixelSize, color) {
+                ctx.fillStyle = color;
+                for (let r = 0; r < grid.length; r++) {
+                    const row = grid[r];
+                    for (let c = 0; c < row.length; c++) {
+                        if (row[c] === '1') {
+                            ctx.fillRect(Math.round(x + c * pixelSize), Math.round(y + r * pixelSize), pixelSize, pixelSize);
+                        }
+                    }
+                }
+            }
+
+            function createBunkers() {
+                bunkers = [];
+                const cellSize = 4;
+                const bunkerW = BUNKER_TEMPLATE[0].length * cellSize;
+                const count = 4;
+                const spacing = (W - count * bunkerW) / (count + 1);
+                const startY = H - 128;
+
+                for (let i = 0; i < count; i++) {
+                    const bx = Math.round(spacing + i * (bunkerW + spacing));
+                    const cells = [];
+                    for (let r = 0; r < BUNKER_TEMPLATE.length; r++) {
+                        for (let c = 0; c < BUNKER_TEMPLATE[r].length; c++) {
+                            if (BUNKER_TEMPLATE[r][c] === '1') {
+                                cells.push({
+                                    x: bx + c * cellSize,
+                                    y: startY + r * cellSize,
+                                    size: cellSize,
+                                    hp: 2
+                                });
+                            }
+                        }
+                    }
+                    bunkers.push(cells);
+                }
+            }
+
+            function createAlienWave() {
                 aliens = [];
-                for (let r = 0; r < alienInfo.rows; r++) {
-                    for (let c = 0; c < alienInfo.cols; c++) {
+                alienDirection = 1;
+                const rows = 5;
+                const cols = 9;
+                const cellW = 54;
+                const cellH = 42;
+                const startX = Math.round((W - (cols - 1) * cellW - 36) / 2);
+                const startY = Math.min(72 + (wave - 1) * 8, 128);
+
+                for (let r = 0; r < rows; r++) {
+                    let type = 'octopus';
+                    let color = '#a6ff3d';
+                    let points = 10;
+                    let pixelSize = 3;
+                    if (r === 0) {
+                        type = 'squid';
+                        color = '#38f9ff';
+                        points = 30;
+                        pixelSize = 3.5;
+                    } else if (r <= 2) {
+                        type = 'crab';
+                        color = '#ff4fd8';
+                        points = 20;
+                        pixelSize = 3.2;
+                    }
+
+                    const spriteGrid = SPRITES[type][0];
+                    const width = Math.round(spriteGrid[0].length * pixelSize);
+                    const height = Math.round(spriteGrid.length * pixelSize);
+
+                    for (let c = 0; c < cols; c++) {
                         aliens.push({
-                            x: c * (alienInfo.width + alienInfo.padding) + alienInfo.padding,
-                            y: r * (alienInfo.height + alienInfo.padding) + alienInfo.padding + 50,
-                            alive: true
+                            row: r,
+                            col: c,
+                            type,
+                            color,
+                            points,
+                            pixelSize,
+                            width,
+                            height,
+                            x: startX + c * cellW + Math.round((36 - width) / 2),
+                            y: startY + r * cellH,
+                            alive: true,
+                            flashTimer: 0
                         });
                     }
                 }
             }
 
-            // --- Game Logic ---
-            
-            function showTemporaryMessage(text, duration) {
-                levelMessage.text = text;
-                levelMessage.timeout = Date.now() + duration;
-            }
-            
-            function updatePlayer() {
-                // Reset dx
-                player.dx = 0;
-                
-                // Update dx based on keys
-                if (keys.right && player.x < canvas.width - player.width) {
-                    player.dx = player.speed;
-                } else if (keys.left && player.x > 0) {
-                    player.dx = -player.speed;
-                }
-                
-                // Move player
-                player.x += player.dx;
-            }
-
-            function fireLaser() {
-                if (!laser.active && gameRunning) {
-                    laser.active = true;
-                    laser.x = player.x + player.width / 2 - laser.width / 2;
-                    laser.y = player.y - laser.height;
-                }
-            }
-
-            function updateLaser() {
-                if (laser.active) {
-                    laser.y -= laser.speed;
-                    // Deactivate if it goes off-screen
-                    if (laser.y < 0) {
-                        laser.active = false;
-                    }
-                }
-            }
-            
-            function updateAlienLasers() {
-                alienLasers.forEach((al, index) => {
-                    al.y += alienLaserInfo.speed;
-                    // Remove if off-screen
-                    if (al.y > canvas.height) {
-                        alienLasers.splice(index, 1);
-                    }
-                });
-            }
-            
-            function alienFire() {
-                 aliens.forEach(alien => {
-                    if (alien.alive && Math.random() < alienLaserInfo.fireRate) {
-                        // Check if an alien below this one is alive
-                        const isBlocked = aliens.some(a => 
-                            a.alive &&
-                            a.x === alien.x && // Directly in the same column
-                            a.y > alien.y
-                        );
-                        
-                        if (!isBlocked) {
-                            alienLasers.push({
-                                x: alien.x + alienInfo.width / 2 - alienLaserInfo.width / 2,
-                                y: alien.y + alienInfo.height
-                            });
-                        }
-                    }
-                });
-            }
-
-            function updateAliens() {
-                let moveDown = false;
-                let hitWall = false;
-
-                // Check for wall collision
-                aliens.forEach(alien => {
-                    if (alien.alive) {
-                        if (alien.x + alienInfo.width >= canvas.width && alienDirection === 1) {
-                            hitWall = true;
-                        } else if (alien.x <= 0 && alienDirection === -1) {
-                            hitWall = true;
-                        }
-                    }
-                });
-
-                if (hitWall) {
-                    alienDirection *= -1; // Change direction
-                    // moveDown = true; // <-- DISABLED downward movement
-                }
-                
-                // Move aliens
-                aliens.forEach(alien => {
-                    // if (moveDown) { // <-- DISABLED downward movement
-                    //     alien.y += alienInfo.downSpeed;
-                    // }
-                    alien.x += alienDirection * alienInfo.speed;
-                });
-            }
-            
-            function nextLevel() {
-                // Grant power-up: extra life (up to 5)
-                if (lives < 5) { 
-                   lives++;
-                }
-                updateLives();
-                
-                // Increase difficulty
-                alienInfo.speed = Math.min(alienInfo.speed + 0.5, 8); // Cap speed
-                alienLaserInfo.fireRate = Math.min(alienLaserInfo.fireRate + 0.001, 0.01); // Cap fire rate
-                
-                // Respawn aliens
-                createAliens();
-                
-                // Show a message
-                showTemporaryMessage("LEVEL UP! +1 Life!", 2000);
-            }
-            
-            function checkCollisions() {
-                // 1. Player laser hits alien
-                if (laser.active) {
-                    aliens.forEach(alien => {
-                        if (alien.alive &&
-                            laser.x < alien.x + alienInfo.width &&
-                            laser.x + laser.width > alien.x &&
-                            laser.y < alien.y + alienInfo.height &&
-                            laser.y + laser.height > alien.y
-                        ) {
-                            // Hit!
-                            alien.alive = false;
-                            laser.active = false;
-                            score += 10;
-                            updateScore();
-                        }
+            function spawnExplosion(x, y, color, count = 14) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 45 + Math.random() * 170;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 2 + Math.random() * 3.5,
+                        color,
+                        life: 0.3 + Math.random() * 0.35,
+                        maxLife: 0.65
                     });
                 }
-                
-                // 2. Alien laser hits player
-                alienLasers.forEach((al, index) => {
-                    if (
-                        al.x < player.x + player.width &&
-                        al.x + alienLaserInfo.width > player.x &&
-                        al.y < player.y + player.height &&
-                        al.y + alienLaserInfo.height > player.y
-                    ) {
-                        // Player hit!
-                        alienLasers.splice(index, 1); // Remove laser
-                        playerHit();
-                    }
+            }
+
+            function addFloatingText(x, y, text, color = '#ffffff') {
+                floatingTexts.push({
+                    x,
+                    y,
+                    text,
+                    color,
+                    life: 0.9,
+                    maxLife: 0.9
                 });
-                
-                // 3. Aliens hit player or bottom
-                aliens.forEach(alien => {
-                     if (alien.alive) {
-                         // Hit player
-                         if (
-                            alien.x < player.x + player.width &&
-                            alien.x + alienInfo.width > player.x &&
-                            alien.y < player.y + player.height &&
-                            alien.y + alienInfo.height > player.y
-                         ) {
-                             gameOver(false); // Player loses
-                         }
-                         // Hit bottom
-                         if (alien.y + alienInfo.height >= canvas.height) {
-                             gameOver(false); // Player loses
-                         }
-                     }
+            }
+
+            function maybeDropPowerUp(x, y, guaranteed = false) {
+                if (!guaranteed && Math.random() > 0.085) return;
+                const pool = ['rapid', 'twin', 'shield'];
+                if (lives < 5 && Math.random() < 0.25) {
+                    pool.push('life');
+                }
+                const kind = pool[Math.floor(Math.random() * pool.length)];
+                const meta = {
+                    rapid: { label: '⚡', name: 'RAPID FIRE!', color: '#ffd84d' },
+                    twin: { label: 'II', name: 'TWIN LASER!', color: '#38f9ff' },
+                    shield: { label: '🛡', name: 'SHIELD UP!', color: '#61ffca' },
+                    life: { label: '♥', name: '+1 LIFE!', color: '#ff5c8a' }
+                }[kind];
+
+                powerUps.push({
+                    kind,
+                    label: meta.label,
+                    name: meta.name,
+                    color: meta.color,
+                    x: x - 13,
+                    y,
+                    width: 26,
+                    height: 26,
+                    speed: 115
                 });
-                
-                // 4. Check for win
-                const allDead = aliens.every(a => !a.alive);
-                if (allDead) {
-                    // gameOver(true); // Player wins
-                    nextLevel(); // Start next level instead
-                }
             }
 
-            function playerHit() {
-                lives--;
-                updateLives();
-                if (lives <= 0) {
-                    gameOver(false);
-                } else {
-                    // Flash player to show invincibility
-                    player.color = '#f00'; // Red
-                    setTimeout(() => {
-                        player.color = '#0f0'; // Back to green
-                    }, 100);
-                     setTimeout(() => {
-                        player.color = '#f00'; // Red
-                    }, 200);
-                     setTimeout(() => {
-                        player.color = '#0f0'; // Back to green
-                    }, 300);
-                }
+            function showBanner(text, subtext = '', duration = 1.6, color = '#3dff7a') {
+                banner = { text, subtext, timer: duration, color };
             }
 
-            function updateScore() {
-                scoreDisplay.textContent = `Score: ${score}`;
-            }
-            
-            function updateLives() {
-                livesDisplay.textContent = `Lives: ${"❤️".repeat(lives)}`;
+            function triggerShake(duration = 0.22, intensity = 5) {
+                shakeTime = duration;
+                shakeIntensity = intensity;
             }
 
-            function clearCanvas() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            function updateHUD() {
+                scoreDisplay.textContent = String(score);
+                highScoreDisplay.textContent = `HI ${highScore}`;
+                waveDisplay.textContent = String(wave);
+                livesDisplay.textContent = lives > 0 ? '❤️'.repeat(lives) : '—';
             }
 
-            function drawLevelMessage() {
-                if (Date.now() < levelMessage.timeout) {
-                    ctx.fillStyle = '#0f0';
-                    ctx.font = '20px "Press Start 2P"';
-                    ctx.textAlign = 'center';
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = "#0f0";
-                    ctx.fillText(levelMessage.text, canvas.width / 2, canvas.height / 2 - 50);
-                    ctx.textAlign = 'left'; // Reset
-                    ctx.shadowBlur = 0; // Reset
-                } else {
-                    levelMessage.text = "";
-                }
+            function nextAlienFireInterval() {
+                const cfg = DIFFICULTIES[difficultyKey];
+                const waveFactor = Math.max(0.55, 1 - (wave - 1) * 0.07);
+                return randRange(cfg.alienFireMin * waveFactor, cfg.alienFireMax * waveFactor);
             }
 
-            function gameOver(win) {
-                gameRunning = false;
-                if (animationFrameId) {
-                    cancelAnimationFrame(animationFrameId);
-                }
-
-                if (win) {
-                    messageTitle.textContent = "You Win!";
-                    messageTitle.style.color = "#0f0";
-                } else {
-                    messageTitle.textContent = "Game Over";
-                    messageTitle.style.color = "#f00";
-                }
-                messageScore.textContent = `Your Score: ${score}`;
-                messageBox.style.display = 'block';
-            }
-            
-            function init() {
+            function startNewGame() {
+                const cfg = DIFFICULTIES[difficultyKey];
                 score = 0;
-                lives = 3;
-                gameRunning = true;
-                alienDirection = 1;
-                player.x = canvas.width / 2 - player.width / 2;
-                player.y = canvas.height - 40;
-                laser.active = false;
-                alienLasers = [];
-                
-                // Reset difficulty and message
-                alienInfo.speed = 2;
-                alienLaserInfo.fireRate = 0.0035; // This was 0.05 in the file, resetting to the intended 0.001
-                levelMessage.text = "";
-                
-                messageBox.style.display = 'none';
-                
-                updateScore();
-                updateLives();
-                createAliens();
+                lives = cfg.lives;
+                wave = 1;
+
+                player.x = W / 2 - player.width / 2;
+                player.fireCooldown = 0;
+                player.invulnTimer = 0;
+                player.hasShield = false;
+                player.rapidTimer = 0;
+                player.twinTimer = 0;
+
+                playerLasers = [];
+                alienBolts = [];
+                particles = [];
+                floatingTexts = [];
+                powerUps = [];
+
+                ufo.active = false;
+                ufo.spawnTimer = randRange(14, 21);
+
+                createBunkers();
+                createAlienWave();
+                alienFireTimer = nextAlienFireInterval();
+                waveGraceTimer = 1.1;
+
+                updateHUD();
+                showBanner(`WAVE ${wave}`, `${cfg.label} MODE — READY!`, 1.4, '#3dff7a');
+
+                state = 'playing';
+                overlay.classList.add('hidden');
+                restartOverlayBtn.classList.add('hidden');
+                pauseBtn.textContent = 'PAUSE';
+                lastTimestamp = performance.now();
+
+                if (animFrameId) cancelAnimationFrame(animFrameId);
+                animFrameId = requestAnimationFrame(loop);
             }
 
-            function gameLoop() {
-                if (!gameRunning) return;
-                
-                animationFrameId = requestAnimationFrame(gameLoop);
-                
-                clearCanvas();
-                
-                // Update
-                updatePlayer();
-                updateLaser();
-                updateAliens();
-                updateAlienLasers();
-                alienFire();
-                
-                // Check Collisions
-                checkCollisions();
+            function advanceWave() {
+                wave++;
+                const cfg = DIFFICULTIES[difficultyKey];
+                const waveBonus = 100 * (wave - 1);
+                score += waveBonus;
+                saveHighScore(score);
 
-                // Draw
-                drawPlayer();
-                drawLaser();
-                drawAliens();
-                drawAlienLasers();
-                drawLevelMessage(); // Draw level up messages
-            }
-            
-            function startGame() {
-                init();
-                gameLoop();
+                let extraLifeText = '';
+                if (lives < 5 && (difficultyKey === 'easy' || wave % 2 === 1)) {
+                    lives++;
+                    extraLifeText = ' • +1 LIFE!';
+                }
+
+                playerLasers = [];
+                alienBolts = [];
+                createBunkers();
+                createAlienWave();
+                alienFireTimer = nextAlienFireInterval();
+                waveGraceTimer = 1.5;
+
+                AudioFX.waveClear();
+                updateHUD();
+                showBanner(`WAVE ${wave}!`, `+${waveBonus} BONUS${extraLifeText}`, 1.8, '#38f9ff');
             }
 
-            // Show a "Start" message first
-            messageTitle.textContent = "Alien Shooter";
-            messageTitle.style.color = "#0f0";
-            messageScore.textContent = "Arrow keys to move, Space to fire.";
-            restartButton.textContent = "Start Game";
-            messageBox.style.display = 'block';
-            
-            // Ensure restart button text is correct after first game
-            restartButton.onclick = () => {
-                restartButton.textContent = "Restart Game";
-                startGame();
-            };
+            function endGame() {
+                state = 'gameover';
+                saveHighScore(score);
+                AudioFX.gameOver();
+                updateHUD();
+
+                overlayTitle.textContent = 'GAME OVER';
+                overlayTitle.classList.add('danger');
+                overlaySubtitle.textContent = 'The alien fleet broke through! Ready for another run?';
+                finalScoreEl.textContent = String(score);
+                finalBestEl.textContent = String(highScore);
+                finalWaveEl.textContent = String(wave);
+                scoreSummary.classList.remove('hidden');
+                introLegend.classList.add('hidden');
+                difficultyRow.classList.remove('hidden');
+                restartOverlayBtn.classList.add('hidden');
+                startBtn.textContent = 'PLAY AGAIN';
+                overlay.classList.remove('hidden');
+            }
+
+            function togglePause() {
+                if (state === 'playing') {
+                    state = 'paused';
+                    pauseBtn.textContent = 'RESUME';
+                    overlayTitle.textContent = 'PAUSED';
+                    overlayTitle.classList.remove('danger');
+                    overlaySubtitle.textContent = 'Catch your breath, commander!';
+                    scoreSummary.classList.add('hidden');
+                    introLegend.classList.add('hidden');
+                    difficultyRow.classList.add('hidden');
+                    restartOverlayBtn.classList.remove('hidden');
+                    startBtn.textContent = 'RESUME';
+                    overlay.classList.remove('hidden');
+                } else if (state === 'paused') {
+                    state = 'playing';
+                    pauseBtn.textContent = 'PAUSE';
+                    overlay.classList.add('hidden');
+                    restartOverlayBtn.classList.add('hidden');
+                    lastTimestamp = performance.now();
+                    if (animFrameId) cancelAnimationFrame(animFrameId);
+                    animFrameId = requestAnimationFrame(loop);
+                }
+            }
+
+            // --- Player Firing ---
+            function tryPlayerFire() {
+                if (player.fireCooldown > 0) return;
+
+                const isRapid = player.rapidTimer > 0;
+                const isTwin = player.twinTimer > 0;
+                const maxShots = isRapid ? 4 : (isTwin ? 4 : 2);
+                if (playerLasers.length >= maxShots) return;
+
+                const cooldown = isRapid ? 0.14 : 0.28;
+                const speed = isRapid ? 640 : 540;
+                const color = isTwin ? '#38f9ff' : (isRapid ? '#ffd84d' : '#7dff9b');
+
+                if (isTwin) {
+                    playerLasers.push(
+                        { x: player.x + 8, y: player.y - 10, width: 4, height: 14, speed, color },
+                        { x: player.x + player.width - 12, y: player.y - 10, width: 4, height: 14, speed, color }
+                    );
+                } else {
+                    playerLasers.push({
+                        x: player.x + player.width / 2 - 2,
+                        y: player.y - 14,
+                        width: 4,
+                        height: 15,
+                        speed,
+                        color
+                    });
+                }
+
+                player.fireCooldown = cooldown;
+                AudioFX.laser();
+            }
+
+            function erodeBunkerAt(px, py, radius = 9) {
+                let hitSomething = false;
+                for (let b = 0; b < bunkers.length; b++) {
+                    const cells = bunkers[b];
+                    for (let i = cells.length - 1; i >= 0; i--) {
+                        const cell = cells[i];
+                        const cx = cell.x + cell.size / 2;
+                        const cy = cell.y + cell.size / 2;
+                        const dist = Math.hypot(cx - px, cy - py);
+                        if (dist <= radius) {
+                            hitSomething = true;
+                            cells.splice(i, 1);
+                        }
+                    }
+                }
+                return hitSomething;
+            }
+
+            function laserHitsBunker(rect) {
+                for (let b = 0; b < bunkers.length; b++) {
+                    const cells = bunkers[b];
+                    for (let i = 0; i < cells.length; i++) {
+                        const c = cells[i];
+                        if (
+                            rect.x < c.x + c.size &&
+                            rect.x + rect.width > c.x &&
+                            rect.y < c.y + c.size &&
+                            rect.y + rect.height > c.y
+                        ) {
+                            erodeBunkerAt(rect.x + rect.width / 2, rect.y + rect.height / 2, 10);
+                            spawnExplosion(rect.x + rect.width / 2, rect.y + rect.height / 2, '#3dff7a', 5);
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            function handlePlayerHit() {
+                if (player.invulnTimer > 0) return;
+
+                if (player.hasShield) {
+                    player.hasShield = false;
+                    player.invulnTimer = 0.9;
+                    AudioFX.shieldBlock();
+                    spawnExplosion(player.x + player.width / 2, player.y + player.height / 2, '#61ffca', 16);
+                    addFloatingText(player.x + player.width / 2, player.y - 12, 'SHIELD SAVED!', '#61ffca');
+                    triggerShake(0.15, 3);
+                    return;
+                }
+
+                lives--;
+                updateHUD();
+                AudioFX.playerHit();
+                spawnExplosion(player.x + player.width / 2, player.y + player.height / 2, '#ff5c6c', 22);
+                triggerShake(0.28, 6);
+
+                if (lives <= 0) {
+                    endGame();
+                } else {
+                    player.invulnTimer = 1.7;
+                    // Clear bolts right next to the ship so hits never feel unfair
+                    alienBolts = alienBolts.filter(b => Math.abs(b.y - player.y) > 90);
+                }
+            }
+
+            // --- Update Step (Delta-Time Based) ---
+            function update(dt) {
+                elapsed += dt;
+
+                // Twinkling background stars
+                for (const s of stars) {
+                    s.y += s.speed * dt;
+                    s.twinkle += dt * 3;
+                    if (s.y > H) {
+                        s.y = -2;
+                        s.x = Math.random() * W;
+                    }
+                }
+
+                if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+                if (banner.timer > 0) banner.timer = Math.max(0, banner.timer - dt);
+                if (waveGraceTimer > 0) waveGraceTimer = Math.max(0, waveGraceTimer - dt);
+
+                // Player timers
+                if (player.fireCooldown > 0) player.fireCooldown = Math.max(0, player.fireCooldown - dt);
+                if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+                if (player.rapidTimer > 0) player.rapidTimer = Math.max(0, player.rapidTimer - dt);
+                if (player.twinTimer > 0) player.twinTimer = Math.max(0, player.twinTimer - dt);
+
+                // Move player
+                let moveDir = 0;
+                if (keys.left) moveDir -= 1;
+                if (keys.right) moveDir += 1;
+                player.x += moveDir * player.speed * dt;
+                player.x = Math.max(12, Math.min(W - player.width - 12, player.x));
+
+                if (keys.fire) {
+                    tryPlayerFire();
+                }
+
+                // Update player lasers
+                for (let i = playerLasers.length - 1; i >= 0; i--) {
+                    const l = playerLasers[i];
+                    l.y -= l.speed * dt;
+                    if (l.y + l.height < 0) {
+                        playerLasers.splice(i, 1);
+                        continue;
+                    }
+                    if (laserHitsBunker(l)) {
+                        playerLasers.splice(i, 1);
+                        continue;
+                    }
+
+                    // Check UFO hit
+                    if (
+                        ufo.active &&
+                        l.x < ufo.x + ufo.width &&
+                        l.x + l.width > ufo.x &&
+                        l.y < ufo.y + ufo.height &&
+                        l.y + l.height > ufo.y
+                    ) {
+                        ufo.active = false;
+                        playerLasers.splice(i, 1);
+                        const bonus = [100, 150, 200][Math.floor(Math.random() * 3)];
+                        score += bonus;
+                        saveHighScore(score);
+                        updateHUD();
+                        AudioFX.ufoHit();
+                        spawnExplosion(ufo.x + ufo.width / 2, ufo.y + ufo.height / 2, '#ff5c6c', 26);
+                        addFloatingText(ufo.x + ufo.width / 2, ufo.y + 10, `+${bonus} UFO!`, '#ffd84d');
+                        maybeDropPowerUp(ufo.x + ufo.width / 2, ufo.y + ufo.height, true);
+                        triggerShake(0.18, 4);
+                        continue;
+                    }
+
+                    // Check alien hit
+                    let hitAlien = false;
+                    for (let a = 0; a < aliens.length; a++) {
+                        const alien = aliens[a];
+                        if (!alien.alive) continue;
+                        if (
+                            l.x < alien.x + alien.width &&
+                            l.x + l.width > alien.x &&
+                            l.y < alien.y + alien.height &&
+                            l.y + l.height > alien.y
+                        ) {
+                            alien.alive = false;
+                            hitAlien = true;
+                            score += alien.points;
+                            saveHighScore(score);
+                            updateHUD();
+                            AudioFX.alienPop();
+                            spawnExplosion(alien.x + alien.width / 2, alien.y + alien.height / 2, alien.color, 14);
+                            addFloatingText(alien.x + alien.width / 2, alien.y, `+${alien.points}`, alien.color);
+                            maybeDropPowerUp(alien.x + alien.width / 2, alien.y + alien.height / 2, false);
+                            break;
+                        }
+                    }
+                    if (hitAlien) {
+                        playerLasers.splice(i, 1);
+                    }
+                }
+
+                // Update UFO
+                if (!ufo.active) {
+                    ufo.spawnTimer -= dt;
+                    if (ufo.spawnTimer <= 0) {
+                        ufo.active = true;
+                        ufo.dir = Math.random() < 0.5 ? 1 : -1;
+                        ufo.x = ufo.dir === 1 ? -ufo.width : W;
+                        ufo.humTimer = 0;
+                        ufo.spawnTimer = randRange(16, 25);
+                    }
+                } else {
+                    ufo.x += ufo.dir * ufo.speed * dt;
+                    ufo.humTimer -= dt;
+                    if (ufo.humTimer <= 0) {
+                        AudioFX.ufoHum();
+                        ufo.humTimer = 0.24;
+                    }
+                    if ((ufo.dir === 1 && ufo.x > W + 10) || (ufo.dir === -1 && ufo.x + ufo.width < -10)) {
+                        ufo.active = false;
+                    }
+                }
+
+                // Update aliens
+                const aliveAliens = aliens.filter(a => a.alive);
+                if (aliveAliens.length === 0) {
+                    advanceWave();
+                    return;
+                }
+
+                const cfg = DIFFICULTIES[difficultyKey];
+                const totalAliens = aliens.length;
+                const progress = 1 - aliveAliens.length / totalAliens;
+                // Gentle classic speed-up as fewer aliens remain (capped so it stays fun!)
+                const speedBoost = 1 + progress * 1.15;
+                const alienSpeed = Math.min(cfg.alienBaseSpeed + (wave - 1) * cfg.alienSpeedPerWave, 115) * speedBoost;
+
+                alienAnimTimer += dt * speedBoost;
+                if (alienAnimTimer >= 0.42) {
+                    alienAnimTimer = 0;
+                    alienAnimFrame = 1 - alienAnimFrame;
+                }
+
+                let hitWall = false;
+                for (const alien of aliveAliens) {
+                    if (alien.flashTimer > 0) alien.flashTimer = Math.max(0, alien.flashTimer - dt);
+                    const nextX = alien.x + alienDirection * alienSpeed * dt;
+                    if (alienDirection === 1 && nextX + alien.width >= W - 14) {
+                        hitWall = true;
+                    } else if (alienDirection === -1 && nextX <= 14) {
+                        hitWall = true;
+                    }
+                }
+
+                if (hitWall) {
+                    alienDirection *= -1;
+                    for (const alien of aliveAliens) {
+                        alien.y += cfg.descentStep;
+                    }
+                } else {
+                    for (const alien of aliveAliens) {
+                        alien.x += alienDirection * alienSpeed * dt;
+                    }
+                }
+
+                // Check if aliens reached bunkers or player
+                for (const alien of aliveAliens) {
+                    if (alien.y + alien.height >= player.y - 4) {
+                        endGame();
+                        return;
+                    }
+                    // Erode bunker cells touched by descending aliens
+                    if (alien.y + alien.height >= H - 132) {
+                        erodeBunkerAt(alien.x + alien.width / 2, alien.y + alien.height, 14);
+                    }
+                }
+
+                // Calm, well-paced alien firing (with brief muzzle telegraph)
+                if (waveGraceTimer <= 0) {
+                    alienFireTimer -= dt;
+                    const maxBolts = Math.min(cfg.alienMaxBoltsBase + Math.floor((wave - 1) / 2), 5);
+                    if (alienFireTimer <= 0) {
+                        if (alienBolts.length < maxBolts) {
+                            // Find bottom-most alive alien in each column
+                            const bottomByCol = new Map();
+                            for (const alien of aliveAliens) {
+                                const existing = bottomByCol.get(alien.col);
+                                if (!existing || alien.row > existing.row) {
+                                    bottomByCol.set(alien.col, alien);
+                                }
+                            }
+                            const shooters = Array.from(bottomByCol.values());
+                            if (shooters.length > 0) {
+                                const shooter = shooters[Math.floor(Math.random() * shooters.length)];
+                                shooter.flashTimer = 0.18;
+                                const boltSpeed = Math.min(
+                                    cfg.alienBoltSpeed + (wave - 1) * cfg.alienBoltSpeedPerWave,
+                                    320
+                                );
+                                alienBolts.push({
+                                    x: shooter.x + shooter.width / 2 - 3,
+                                    y: shooter.y + shooter.height + 2,
+                                    width: 6,
+                                    height: 14,
+                                    speed: boltSpeed,
+                                    phase: Math.random() * Math.PI * 2
+                                });
+                                AudioFX.alienShot();
+                            }
+                        }
+                        alienFireTimer = nextAlienFireInterval();
+                    }
+                }
+
+                // Update alien bolts
+                for (let i = alienBolts.length - 1; i >= 0; i--) {
+                    const b = alienBolts[i];
+                    b.y += b.speed * dt;
+                    b.phase += dt * 18;
+
+                    if (b.y > H) {
+                        alienBolts.splice(i, 1);
+                        continue;
+                    }
+
+                    if (laserHitsBunker(b)) {
+                        alienBolts.splice(i, 1);
+                        continue;
+                    }
+
+                    // Player laser intercepts alien bolt!
+                    let intercepted = false;
+                    for (let j = playerLasers.length - 1; j >= 0; j--) {
+                        const l = playerLasers[j];
+                        if (
+                            l.x < b.x + b.width &&
+                            l.x + l.width > b.x &&
+                            l.y < b.y + b.height &&
+                            l.y + l.height > b.y
+                        ) {
+                            playerLasers.splice(j, 1);
+                            spawnExplosion(b.x + 3, b.y + 6, '#ffd84d', 6);
+                            intercepted = true;
+                            break;
+                        }
+                    }
+                    if (intercepted) {
+                        alienBolts.splice(i, 1);
+                        continue;
+                    }
+
+                    // Hit player (slightly forgiving hitbox)
+                    if (
+                        b.x < player.x + player.width - 4 &&
+                        b.x + b.width > player.x + 4 &&
+                        b.y < player.y + player.height - 2 &&
+                        b.y + b.height > player.y + 4
+                    ) {
+                        alienBolts.splice(i, 1);
+                        handlePlayerHit();
+                        if (state !== 'playing') return;
+                    }
+                }
+
+                // Update falling power-ups
+                for (let i = powerUps.length - 1; i >= 0; i--) {
+                    const p = powerUps[i];
+                    p.y += p.speed * dt;
+                    if (p.y > H) {
+                        powerUps.splice(i, 1);
+                        continue;
+                    }
+                    if (
+                        p.x < player.x + player.width &&
+                        p.x + p.width > player.x &&
+                        p.y < player.y + player.height &&
+                        p.y + p.height > player.y
+                    ) {
+                        powerUps.splice(i, 1);
+                        AudioFX.powerUp();
+                        if (p.kind === 'rapid') player.rapidTimer = 7.5;
+                        else if (p.kind === 'twin') player.twinTimer = 8.5;
+                        else if (p.kind === 'shield') player.hasShield = true;
+                        else if (p.kind === 'life' && lives < 5) {
+                            lives++;
+                            updateHUD();
+                        }
+                        addFloatingText(player.x + player.width / 2, player.y - 12, p.name, p.color);
+                        spawnExplosion(player.x + player.width / 2, player.y, p.color, 12);
+                    }
+                }
+
+                // Update particles
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.x += pt.vx * dt;
+                    pt.y += pt.vy * dt;
+                    pt.vx *= 0.96;
+                    pt.vy *= 0.96;
+                    pt.life -= dt;
+                    if (pt.life <= 0) particles.splice(i, 1);
+                }
+
+                // Update floating score texts
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y -= 34 * dt;
+                    ft.life -= dt;
+                    if (ft.life <= 0) floatingTexts.splice(i, 1);
+                }
+            }
+
+            // --- Render Step ---
+            function render() {
+                ctx.save();
+
+                // Subtle screen shake
+                if (shakeTime > 0) {
+                    const sx = (Math.random() - 0.5) * 2 * shakeIntensity;
+                    const sy = (Math.random() - 0.5) * 2 * shakeIntensity;
+                    ctx.translate(sx, sy);
+                }
+
+                // Deep space background
+                ctx.fillStyle = '#02040b';
+                ctx.fillRect(0, 0, W, H);
+
+                // Twinkling starfield
+                for (const s of stars) {
+                    const a = s.alpha * (0.65 + 0.35 * Math.sin(s.twinkle));
+                    ctx.fillStyle = `rgba(210, 232, 255, ${a.toFixed(2)})`;
+                    ctx.fillRect(s.x, s.y, s.size, s.size);
+                }
+
+                // Horizon baseline
+                ctx.fillStyle = 'rgba(61, 255, 122, 0.28)';
+                ctx.fillRect(14, H - 20, W - 28, 2);
+
+                // Bunkers
+                ctx.fillStyle = '#2fe86b';
+                for (const cells of bunkers) {
+                    for (const c of cells) {
+                        ctx.fillRect(c.x, c.y, c.size, c.size);
+                    }
+                }
+
+                // UFO
+                if (ufo.active) {
+                    ctx.save();
+                    ctx.shadowColor = '#ff5c6c';
+                    ctx.shadowBlur = 12;
+                    drawSprite(SPRITES.ufo, ufo.x, ufo.y, 3.4, '#ff5c6c');
+                    // Glowing yellow cockpit lights
+                    ctx.fillStyle = '#ffd84d';
+                    ctx.fillRect(ufo.x + 12, ufo.y + 10, 4, 3);
+                    ctx.fillRect(ufo.x + 22, ufo.y + 10, 4, 3);
+                    ctx.fillRect(ufo.x + 32, ufo.y + 10, 4, 3);
+                    ctx.restore();
+                }
+
+                // Aliens
+                for (const alien of aliens) {
+                    if (!alien.alive) continue;
+                    const grid = SPRITES[alien.type][alienAnimFrame];
+                    const drawColor = alien.flashTimer > 0 ? '#ffffff' : alien.color;
+                    drawSprite(grid, alien.x, alien.y, alien.pixelSize, drawColor);
+                }
+
+                // Player ship (blink while invulnerable)
+                const showPlayer = player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 16) % 2 === 0;
+                if (showPlayer) {
+                    ctx.save();
+                    ctx.shadowColor = '#3dff7a';
+                    ctx.shadowBlur = 10;
+                    drawSprite(SPRITES.player, player.x, player.y, 4, '#3dff7a');
+                    // Thruster flame
+                    const flameH = 4 + Math.sin(elapsed * 40) * 2.5;
+                    ctx.fillStyle = '#38f9ff';
+                    ctx.fillRect(player.x + 14, player.y + player.height, 4, flameH);
+                    ctx.fillRect(player.x + player.width - 18, player.y + player.height, 4, flameH);
+                    ctx.restore();
+                }
+
+                // Protective shield bubble
+                if (player.hasShield) {
+                    ctx.save();
+                    ctx.strokeStyle = '#61ffca';
+                    ctx.lineWidth = 2.5;
+                    ctx.shadowColor = '#61ffca';
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(
+                        player.x + player.width / 2,
+                        player.y + player.height / 2 + 2,
+                        30 + Math.sin(elapsed * 8) * 1.5,
+                        Math.PI,
+                        Math.PI * 2
+                    );
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Player lasers
+                for (const l of playerLasers) {
+                    ctx.save();
+                    ctx.fillStyle = l.color;
+                    ctx.shadowColor = l.color;
+                    ctx.shadowBlur = 10;
+                    ctx.fillRect(l.x, l.y, l.width, l.height);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(l.x + 1, l.y + 1, l.width - 2, l.height - 4);
+                    ctx.restore();
+                }
+
+                // Alien plasma zig-zag bolts (bright & easy to read!)
+                for (const b of alienBolts) {
+                    ctx.save();
+                    ctx.shadowColor = '#ff5263';
+                    ctx.shadowBlur = 10;
+                    ctx.fillStyle = '#ff5263';
+                    const zig = Math.sin(b.phase) > 0 ? 2 : -2;
+                    ctx.fillRect(b.x + zig, b.y, 4, 5);
+                    ctx.fillRect(b.x - zig + 1, b.y + 4, 4, 5);
+                    ctx.fillRect(b.x + zig, b.y + 9, 4, 5);
+                    ctx.fillStyle = '#ffe680';
+                    ctx.fillRect(b.x + 1, b.y + 4, 3, 5);
+                    ctx.restore();
+                }
+
+                // Power-up capsules
+                for (const p of powerUps) {
+                    ctx.save();
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 12;
+                    ctx.fillStyle = 'rgba(10, 16, 36, 0.92)';
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(p.x, p.y, p.width, p.height, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = p.color;
+                    ctx.font = '12px "Press Start 2P", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(p.label, p.x + p.width / 2, p.y + p.height / 2 + 1);
+                    ctx.restore();
+                }
+
+                // Particles
+                for (const pt of particles) {
+                    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+                    ctx.fillStyle = pt.color;
+                    ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+                }
+                ctx.globalAlpha = 1;
+
+                // Floating score popups
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (const ft of floatingTexts) {
+                    ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                    ctx.font = '10px "Press Start 2P", monospace';
+                    ctx.fillStyle = ft.color;
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                }
+                ctx.globalAlpha = 1;
+
+                // Active power-up status pills along bottom bar
+                const activePills = [];
+                if (player.rapidTimer > 0) activePills.push({ label: `RAPID ${Math.ceil(player.rapidTimer)}s`, color: '#ffd84d' });
+                if (player.twinTimer > 0) activePills.push({ label: `TWIN ${Math.ceil(player.twinTimer)}s`, color: '#38f9ff' });
+                if (player.hasShield) activePills.push({ label: 'SHIELD READY', color: '#61ffca' });
+
+                if (activePills.length > 0) {
+                    ctx.font = '9px "Press Start 2P", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    let px = 16;
+                    for (const pill of activePills) {
+                        ctx.fillStyle = pill.color;
+                        ctx.fillText(pill.label, px, H - 9);
+                        px += ctx.measureText(pill.label).width + 18;
+                    }
+                }
+
+                // Wave Banner
+                if (banner.timer > 0) {
+                    const alpha = Math.min(1, banner.timer * 2);
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowColor = banner.color;
+                    ctx.shadowBlur = 16;
+                    ctx.fillStyle = banner.color;
+                    ctx.font = '24px "Press Start 2P", monospace';
+                    ctx.fillText(banner.text, W / 2, H / 2 - 22);
+                    if (banner.subtext) {
+                        ctx.shadowBlur = 6;
+                        ctx.fillStyle = '#eef6ff';
+                        ctx.font = '11px "Press Start 2P", monospace';
+                        ctx.fillText(banner.subtext, W / 2, H / 2 + 12);
+                    }
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            function loop(timestamp) {
+                if (state !== 'playing') return;
+                const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+                lastTimestamp = timestamp;
+
+                update(dt);
+                render();
+
+                if (state === 'playing') {
+                    animFrameId = requestAnimationFrame(loop);
+                }
+            }
+
+            // Draw an inviting preview scene behind the start overlay
+            createBunkers();
+            createAlienWave();
+            render();
+
+            // --- Input Listeners ---
+            document.addEventListener('keydown', (e) => {
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Spacebar'].includes(e.key)) {
+                    e.preventDefault();
+                }
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+                if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    keys.fire = true;
+                }
+                if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+                    if (state === 'playing' || state === 'paused') togglePause();
+                }
+                if (e.key === 'm' || e.key === 'M') {
+                    AudioFX.toggle();
+                }
+                if (e.key === 'Enter' && (state === 'menu' || state === 'gameover')) {
+                    startNewGame();
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+                if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    keys.fire = false;
+                }
+            });
+
+            window.addEventListener('blur', () => {
+                keys.left = false;
+                keys.right = false;
+                keys.fire = false;
+            });
+
+            // Difficulty buttons
+            diffButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    difficultyKey = btn.dataset.difficulty;
+                    diffButtons.forEach(b => b.classList.toggle('active', b === btn));
+                });
+            });
+
+            startBtn.addEventListener('click', () => {
+                if (state === 'paused') {
+                    togglePause();
+                } else {
+                    startNewGame();
+                }
+            });
+
+            restartOverlayBtn.addEventListener('click', () => {
+                startNewGame();
+            });
+
+            pauseBtn.addEventListener('click', togglePause);
+            soundBtn.addEventListener('click', () => AudioFX.toggle());
+
+            // Touch button bindings
+            function bindTouch(el, keyName) {
+                if (!el) return;
+                const down = (e) => { e.preventDefault(); keys[keyName] = true; };
+                const up = (e) => { e.preventDefault(); keys[keyName] = false; };
+                el.addEventListener('pointerdown', down);
+                el.addEventListener('pointerup', up);
+                el.addEventListener('pointercancel', up);
+                el.addEventListener('pointerleave', up);
+            }
+            bindTouch(document.getElementById('touch-left'), 'left');
+            bindTouch(document.getElementById('touch-right'), 'right');
+            bindTouch(document.getElementById('touch-fire'), 'fire');
         });
     </script>
-
 </body>
 </html>
